@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Battery Status App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #1e293b;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      width: 300px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    }
+    .battery-bar {
+      width: 100%;
+      height: 30px;
+      background: #334155;
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+    .level {
+      height: 100%;
+      width: 0%;
+      background: limegreen;
+      transition: width 0.5s;
+    }
+    .low { background: red; }
+    .medium { background: orange; }
+    .high { background: limegreen; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Battery Status</h2>
+  <div class="battery-bar">
+    <div class="level" id="batteryLevel"></div>
+  </div>
+  <p id="percentage">Loading...</p>
+  <p id="chargingStatus"></p>
+</div>
+
+<script>
+  if ('getBattery' in navigator) {
+    navigator.getBattery().then(function(battery) {
+
+      function updateBattery() {
+        let level = battery.level * 100;
+        let bar = document.getElementById("batteryLevel");
+
+        bar.style.width = level + "%";
+        document.getElementById("percentage").textContent = level + "%";
+
+        // Color logic
+        bar.className = "level";
+        if (level < 20) bar.classList.add("low");
+        else if (level < 60) bar.classList.add("medium");
+        else bar.classList.add("high");
+
+        document.getElementById("chargingStatus").textContent =
+          battery.charging ? "Charging ⚡" : "Not Charging";
+      }
+
+      updateBattery();
+
+      battery.addEventListener('levelchange', updateBattery);
+      battery.addEventListener('chargingchange', updateBattery);
+    });
+  } else {
+    document.body.innerHTML = "<h2>Battery API not supported in this browser</h2>";
+  }
+</script>
+
+</body>
+</html>
